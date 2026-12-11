@@ -1,59 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="1600" y2="900" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F8FAFC" />
-      <stop offset="55%" stop-color="#EFF6FF" />
-      <stop offset="100%" stop-color="#DBEAFE" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F8F7FC" />
+      <stop offset="100%" stop-color="#F3F0FF" />
     </linearGradient>
     <linearGradient id="glassA" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.85" />
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#F3F0FF" stop-opacity="0.85" />
     </linearGradient>
     <linearGradient id="glassB" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#BFDBFE" stop-opacity="0.75" />
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#DDD6FE" stop-opacity="0.72" />
     </linearGradient>
     <linearGradient id="pavement" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.7" />
-      <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.5" />
+      <stop offset="0%" stop-color="#EDE9FE" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.45" />
     </linearGradient>
   </defs>
 
   <rect width="1600" height="900" fill="url(#sky)" />
 
-  <circle cx="1320" cy="170" r="140" fill="#FEF3C7" opacity="0.65" />
+  <circle cx="1320" cy="170" r="140" fill="#FDF2F8" opacity="0.9" />
+  <circle cx="1320" cy="170" r="95" fill="#FF63B8" opacity="0.12" />
 
-  <g opacity="0.9">
-    <rect x="760" y="180" width="210" height="580" rx="8" fill="url(#glassA)" stroke="#BFDBFE" stroke-width="2" />
-    <path d="M760 240H970M760 300H970M760 360H970M760 420H970M760 480H970M760 540H970M760 600H970M760 660H970" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.65" />
-    <path d="M812 180V760M865 180V760M918 180V760" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.5" />
+  <g opacity="0.92">
+    <rect x="760" y="180" width="210" height="580" rx="8" fill="url(#glassA)" stroke="#DDD6FE" stroke-width="2" />
+    <path d="M760 240H970M760 300H970M760 360H970M760 420H970M760 480H970M760 540H970M760 600H970M760 660H970" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.7" />
+    <path d="M812 180V760M865 180V760M918 180V760" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.55" />
 
-    <path d="M1010 90L1230 135V760H1010V90Z" fill="url(#glassB)" stroke="#93C5FD" stroke-width="2" />
-    <path d="M1010 185L1230 220M1010 265L1230 295M1010 345L1230 370M1010 425L1230 445M1010 505L1230 520M1010 585L1230 595M1010 665L1230 672" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.7" />
+    <path d="M1010 90L1230 135V760H1010V90Z" fill="url(#glassB)" stroke="#C4B5FD" stroke-width="2" />
+    <path d="M1010 185L1230 220M1010 265L1230 295M1010 345L1230 370M1010 425L1230 445M1010 505L1230 520M1010 585L1230 595M1010 665L1230 672" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.72" />
     <path d="M1065 102V760M1120 112V760M1175 124V760" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.55" />
 
-    <rect x="1265" y="230" width="240" height="530" rx="10" fill="url(#glassA)" stroke="#93C5FD" stroke-width="2" />
-    <path d="M1265 290H1505M1265 350H1505M1265 410H1505M1265 470H1505M1265 530H1505M1265 590H1505M1265 650H1505" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.65" />
-    <path d="M1325 230V760M1385 230V760M1445 230V760" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.45" />
+    <rect x="1265" y="230" width="240" height="530" rx="10" fill="url(#glassA)" stroke="#C4B5FD" stroke-width="2" />
+    <path d="M1265 290H1505M1265 350H1505M1265 410H1505M1265 470H1505M1265 530H1505M1265 590H1505M1265 650H1505" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.7" />
+    <path d="M1325 230V760M1385 230V760M1445 230V760" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.5" />
   </g>
 
   <rect x="0" y="720" width="1600" height="180" fill="url(#pavement)" />
-  <line x1="0" y1="720" x2="1600" y2="720" stroke="#CBD5E1" stroke-width="2" />
+  <line x1="0" y1="720" x2="1600" y2="720" stroke="#DDD6FE" stroke-width="2" />
 
   <g transform="translate(960, 560)">
-    <rect x="0" y="100" width="44" height="120" rx="8" fill="#0066CC" />
-    <rect x="8" y="112" width="28" height="28" rx="6" fill="#FACC15" />
-    <path d="M16 132V120H23C25.5 120 27 121.3 27 123.5C27 125.7 25.5 127 23 127H19V132H16ZM19 124.5H22.5C23.6 124.5 24.3 124 24.3 123.5C24.3 123 23.6 122.5 22.5 122.5H19V124.5Z" fill="#0F172A" />
+    <rect x="0" y="100" width="44" height="120" rx="8" fill="#1E035E" />
+    <rect x="8" y="112" width="28" height="28" rx="6" fill="#FF63B8" />
+    <path d="M16 132V120H23C25.5 120 27 121.3 27 123.5C27 125.7 25.5 127 23 127H19V132H16ZM19 124.5H22.5C23.6 124.5 24.3 124 24.3 123.5C24.3 123 23.6 122.5 22.5 122.5H19V124.5Z" fill="#1E035E" />
     <g transform="rotate(-24 34 114)">
-      <rect x="28" y="106" width="260" height="14" rx="7" fill="#FFFFFF" stroke="#0066CC" stroke-width="2" />
-      <rect x="75" y="107" width="28" height="12" fill="#F59E0B" />
-      <rect x="135" y="107" width="28" height="12" fill="#F59E0B" />
-      <rect x="195" y="107" width="28" height="12" fill="#F59E0B" />
+      <rect x="28" y="106" width="260" height="14" rx="7" fill="#FFFFFF" stroke="#1E035E" stroke-width="2" />
+      <rect x="75" y="107" width="28" height="12" fill="#FF63B8" />
+      <rect x="135" y="107" width="28" height="12" fill="#FF63B8" />
+      <rect x="195" y="107" width="28" height="12" fill="#FF63B8" />
     </g>
     <circle cx="22" cy="158" r="6" fill="#10B981" />
   </g>
 
-  <g stroke="#0066CC" stroke-opacity="0.16" stroke-width="2">
+  <g stroke="#1E035E" stroke-opacity="0.14" stroke-width="2">
     <path d="M1110 740L1175 880" />
     <path d="M1245 740L1325 880" />
     <path d="M1380 740L1475 880" />

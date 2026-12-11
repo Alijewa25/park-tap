@@ -1,13 +1,15 @@
 :root {
-  --brand-blue: #0066CC;
-  --brand-blue-dark: #1D4ED8;
-  --brand-amber: #F59E0B;
-  --brand-yellow: #FACC15;
+  --brand-indigo: #1E035E;
+  --brand-indigo-hover: #2D0A82;
+  --brand-pink: #FF63B8;
+  --brand-pink-hover: #F43F9E;
   --surface-white: #FFFFFF;
-  --surface-ice: #F4F7FA;
+  --surface-light: #F8F7FC;
+  --surface-lavender: #F3F0FF;
+  --surface-pink: #FDF2F8;
   --ink-primary: #0F172A;
   --ink-secondary: #475569;
-  --border-subtle: #E2E8F0;
+  --border-subtle: #E5E7EB;
 }
 
 html {
@@ -25,9 +27,9 @@ body {
 }
 
 .hero-backdrop {
-  background-color: #F4F7FA;
+  background-color: var(--surface-light);
   background-image:
-    linear-gradient(95deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.90) 48%, rgba(255, 255, 255, 0.65) 100%),
+    linear-gradient(95deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.90) 48%, rgba(248, 247, 252, 0.65) 100%),
     url('assets/hero-baku.svg');
   background-size: cover;
   background-position: center right;
@@ -38,17 +40,17 @@ body {
 }
 
 .facility-scroll::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #F3F0FF;
   border-radius: 9999px;
 }
 
 .facility-scroll::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C4B5FD;
   border-radius: 9999px;
 }
 
 .facility-scroll::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #8B5CF6;
 }
 
 input[type='range'].parktap-slider {
@@ -56,7 +58,7 @@ input[type='range'].parktap-slider {
   appearance: none;
   height: 10px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #0066CC 0%, #0066CC 75%, #F59E0B 75%, #F59E0B 100%);
+  background: linear-gradient(90deg, #1E035E 0%, #1E035E 75%, #FF63B8 75%, #FF63B8 100%);
   outline: none;
 }
 
@@ -67,14 +69,14 @@ input[type='range'].parktap-slider::-webkit-slider-thumb {
   height: 24px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 4px solid #0066CC;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  border: 4px solid #1E035E;
+  box-shadow: 0 4px 12px rgba(30, 3, 94, 0.22);
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
 input[type='range'].parktap-slider.surge-active::-webkit-slider-thumb {
-  border-color: #F59E0B;
+  border-color: #FF63B8;
 }
 
 input[type='range'].parktap-slider::-webkit-slider-thumb:hover {
@@ -86,20 +88,20 @@ input[type='range'].parktap-slider::-moz-range-thumb {
   height: 24px;
   border-radius: 9999px;
   background: #FFFFFF;
-  border: 4px solid #0066CC;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  border: 4px solid #1E035E;
+  box-shadow: 0 4px 12px rgba(30, 3, 94, 0.22);
   cursor: pointer;
 }
 
 .leaflet-container {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #F4F7FA;
+  background: #F8F7FC;
 }
 
 .leaflet-popup-content-wrapper {
   border-radius: 16px;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
-  border: 1px solid #E2E8F0;
+  box-shadow: 0 18px 40px rgba(30, 3, 94, 0.14);
+  border: 1px solid #E9D5FF;
   padding: 0;
 }
 
@@ -109,7 +111,7 @@ input[type='range'].parktap-slider::-moz-range-thumb {
 }
 
 .leaflet-popup-tip {
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 20px rgba(30, 3, 94, 0.1);
 }
 
 .parktap-pin {
@@ -117,28 +119,28 @@ input[type='range'].parktap-slider::-moz-range-thumb {
   align-items: center;
   gap: 5px;
   background: #FFFFFF;
-  color: #0F172A;
-  border: 2px solid #0066CC;
+  color: #1E035E;
+  border: 2px solid #1E035E;
   border-radius: 9999px;
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 8px 20px rgba(0, 102, 204, 0.22);
+  box-shadow: 0 8px 20px rgba(30, 3, 94, 0.18);
   transform: translate(-50%, -50%);
   transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .parktap-pin.is-active {
-  background: #0066CC;
+  background: #1E035E;
   color: #FFFFFF;
-  border-color: #1D4ED8;
+  border-color: #2D0A82;
   transform: translate(-50%, -50%) scale(1.08);
   z-index: 900;
 }
 
 .parktap-pin.is-surge {
-  border-color: #F59E0B;
+  border-color: #FF63B8;
 }
 
 .parktap-pin-badge {
@@ -148,8 +150,8 @@ input[type='range'].parktap-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  background: #FACC15;
-  color: #0F172A;
+  background: #FF63B8;
+  color: #1E035E;
   font-weight: 800;
   font-size: 11px;
 }
@@ -174,7 +176,7 @@ input[type='range'].parktap-slider::-moz-range-thumb {
 }
 
 .modal-backdrop {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(30, 3, 94, 0.35);
   backdrop-filter: blur(6px);
 }
 
