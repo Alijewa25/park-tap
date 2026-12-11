@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkTap — Smart B2B Parking Platform for Baku’s Business Centers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandBlue: '#0066CC',
+            brandBlueDark: '#1D4ED8',
+            brandAmber: '#F59E0B',
+            brandYellow: '#FACC15',
+            iceGray: '#F4F7FA',
+            ink: '#0F172A'
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-white text-[#0F172A] antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between min-h-[72px] py-3 gap-4">
+        <a href="#home" class="flex items-center gap-2.5 shrink-0 group" aria-label="ParkTap Home">
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="44" height="44" rx="11" fill="#FACC15" />
+            <rect x="2" y="2" width="40" height="40" rx="9" stroke="#F59E0B" stroke-width="1.5" />
+            <path d="M14 32V12H23.2C27.4 12 30 14.4 30 18.2C30 22 27.4 24.4 23.2 24.4H18.4V32H14ZM18.4 20.8H22.8C24.7 20.8 25.8 19.8 25.8 18.2C25.8 16.6 24.7 15.6 22.8 15.6H18.4V20.8Z" fill="#0F172A" />
+            <path d="M31.5 9.5C33.4 11.2 34.5 13.5 34.5 16" stroke="#0066CC" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="32.5" cy="29.5" r="3" fill="#0066CC" />
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span class="text-lg font-extrabold tracking-tight text-[#0F172A]">PARKTAP</span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0066CC]" data-i18n="brandTag">Baku Smart Parking</span>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <a href="#home" class="hover:text-[#0066CC] transition-colors" data-i18n="navHome">Home</a>
+          <a href="#live-map" class="hover:text-[#0066CC] transition-colors" data-i18n="navMap">Live Map &amp; Book</a>
+          <a href="#b2b-dashboard" class="hover:text-[#0066CC] transition-colors" data-i18n="navDashboard">B2B Dashboard</a>
+          <a href="#vrio" class="hover:text-[#0066CC] transition-colors" data-i18n="navVrio">VRIO Advantage</a>
+          <a href="#about" class="hover:text-[#0066CC] transition-colors" data-i18n="navAbout">About Us</a>
+          <a href="#plans" class="hover:text-[#0066CC] transition-colors" data-i18n="navPlans">Partner Plans</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="inline-flex items-center rounded-xl bg-[#F4F7FA] p-1 border border-slate-200" role="group" aria-label="Language Switcher">
+            <button id="lang-en" type="button" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-[#0066CC] text-white shadow-sm">EN</button>
+            <button id="lang-az" type="button" class="px-2.5 py-1 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-[#0F172A]">AZ</button>
+          </div>
+
+          <button id="launch-mvp-btn" type="button" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] text-sm font-bold shadow-sm transition-all cursor-pointer" data-i18n="navCta">
+            Launch MVP
+          </button>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-[#F4F7FA]" aria-label="Toggle Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100">
+        <div class="flex flex-col gap-2 text-sm font-semibold text-slate-700">
+          <a href="#home" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navHome">Home</a>
+          <a href="#live-map" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navMap">Live Map &amp; Book</a>
+          <a href="#b2b-dashboard" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navDashboard">B2B Dashboard</a>
+          <a href="#vrio" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navVrio">VRIO Advantage</a>
+          <a href="#about" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navAbout">About Us</a>
+          <a href="#plans" class="px-3 py-2 rounded-lg hover:bg-[#F4F7FA]" data-i18n="navPlans">Partner Plans</a>
+          <button id="mobile-launch-btn" type="button" class="mt-1 w-full py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] font-bold" data-i18n="navCta">Launch MVP</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="relative hero-backdrop border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-16 lg:pb-24">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 shadow-sm mb-5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0066CC]" data-i18n="heroEyebrow">Baku Class-A Smart Parking Network</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F172A] leading-[1.12] mb-5" data-i18n="heroTitle">
+            Smart B2B Parking Platform for Baku’s Business Centers
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mb-7" data-i18n="heroSubtitle">
+            Eliminate barrier queues, capture 100% digital payments, and lift tower parking revenue by up to +30% with real-time dynamic tariffs and zero hardware investment.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-semibold text-slate-700">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200 shadow-sm">
+              <span class="text-[#0066CC] font-extrabold">5</span>
+              <span data-i18n="heroPill1">Class-A Towers Connected</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200 shadow-sm">
+              <span class="text-[#F59E0B] font-extrabold">0 AZN</span>
+              <span data-i18n="heroPill2">Upfront Hardware Cost</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200 shadow-sm">
+              <span class="text-emerald-600 font-extrabold">100%</span>
+              <span data-i18n="heroPill3">Cashless Barrier Flow</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-10 bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-200 p-4 sm:p-5">
+          <form id="hero-booking-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-4">
+              <label for="hero-center-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="labelSelectCenter">
+                Select Business Center
+              </label>
+              <select id="hero-center-select" class="w-full h-12 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white">
+                <option value="port-baku">Port Baku Tower</option>
+                <option value="azure">Azure Business Center</option>
+                <option value="demirchi">Demirchi Tower</option>
+                <option value="winter-park">Winter Park Plaza</option>
+                <option value="isr-plaza">ISR Plaza</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="hero-checkin" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="labelCheckin">
+                Check-in Time
+              </label>
+              <input id="hero-checkin" type="time" value="09:00" class="w-full h-12 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="hero-checkout" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="labelCheckout">
+                Check-out Time
+              </label>
+              <input id="hero-checkout" type="time" value="12:00" class="w-full h-12 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <div class="h-12 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 flex flex-col justify-center">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500" data-i18n="labelEstTotal">Estimated Total</span>
+                <span id="hero-estimate-text" class="text-sm font-extrabold text-[#0066CC]">3.0 hrs · 6.00 AZN</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-2">
+              <button id="hero-book-btn" type="submit" class="w-full h-12 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] text-sm font-extrabold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span data-i18n="btnBookNow">Book Now</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#0066CC] flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-[#0F172A] mb-2" data-i18n="feat1Title">1-Tap Barrier Access</h2>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="feat1Desc">
+              Drivers reserve ahead and open partner parking barriers via instant digital QR pass and cashless 1-tap settlement.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#0066CC] flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-[#0F172A] mb-2" data-i18n="feat2Title">Transparent B2B Analytics</h2>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="feat2Desc">
+              Eliminate cash leakage with real-time entry logs, hourly bay occupancy telemetry, and auditable daily AZN reporting.
+            </p>
+          </article>
+
+          <article class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-[#F59E0B] flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-[#0F172A] mb-2" data-i18n="feat3Title">Dynamic Surge Pricing</h2>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="feat3Desc">
+              Localized Baku rush-hour yield engine adjusts hourly tariffs automatically above 75% occupancy for +30% revenue lift.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-map" class="py-16 lg:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-2">
+              <span class="w-2 h-2 rounded-full bg-[#0066CC]"></span>
+              <span data-i18n="mapEyebrow">Live Baku Network &amp; B2C Booking</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]" data-i18n="mapTitle">
+              Class-A Business Center Parking Across Baku
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1.5" data-i18n="mapSubtitle">
+              Inspect live bay availability, compare base vs. dynamic hourly AZN tariffs, reserve in one tap, or navigate directly via Google Maps and Waze.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-sort="all" class="sort-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0066CC] text-white transition-all" data-i18n="sortAll">All Towers</button>
+            <button type="button" data-sort="price" class="sort-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-all" data-i18n="sortPrice">Lowest Rate</button>
+            <button type="button" data-sort="spots" class="sort-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-all" data-i18n="sortSpots">Most Available</button>
+            <button id="recenter-map-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 text-[#0066CC] hover:bg-blue-50 transition-all" data-i18n="btnRecenter">Recenter Baku</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-5 flex flex-col gap-3.5 max-h-[600px] overflow-y-auto pr-1 facility-scroll" id="facility-list"></div>
+
+          <div class="lg:col-span-7 flex flex-col bg-[#F4F7FA] rounded-2xl border border-slate-200 p-3 shadow-sm">
+            <div id="baku-map" class="w-full h-[460px] lg:h-[548px] rounded-xl overflow-hidden border border-slate-200 z-10"></div>
+            <div class="mt-3 px-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#0066CC] inline-block"></span>
+                  <span data-i18n="legendStandard">Standard Tariff</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#F59E0B] inline-block"></span>
+                  <span data-i18n="legendSurge">Dynamic Surge (&gt;75% Occ.)</span>
+                </span>
+              </div>
+              <span class="text-slate-500">Baku Central · 40.3777° N, 49.8920° E</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="b2b-dashboard" class="py-16 lg:py-20 bg-[#F4F7FA] border-y border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-2">
+              <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+              <span data-i18n="b2bEyebrow">Interactive B2B Partner Dashboard</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]" data-i18n="b2bTitle">
+              Real-Time Revenue &amp; Dynamic Pricing Simulator
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl" data-i18n="b2bSubtitle">
+              Simulate Baku business-hour demand for any partner tower. Crossing 75% occupancy activates the Dynamic Pricing Engine to boost hourly yield automatically.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <label for="b2b-tower-select" class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="b2bFacilityLabel">Facility</label>
+            <select id="b2b-tower-select" class="h-11 px-4 rounded-xl bg-white border border-slate-200 text-sm font-bold text-[#0F172A] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0066CC]">
+              <option value="port-baku">Port Baku Tower (420 bays)</option>
+              <option value="azure">Azure Business Center (310 bays)</option>
+              <option value="demirchi">Demirchi Tower (260 bays)</option>
+              <option value="winter-park">Winter Park Plaza (190 bays)</option>
+              <option value="isr-plaza">ISR Plaza (160 bays)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-900/5 p-5 sm:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <span class="text-sm font-extrabold text-[#0F172A]" data-i18n="sliderLabel">Peak Hour / Occupancy Simulator</span>
+                  <span class="ml-2 text-xs font-semibold text-slate-500" data-i18n="sliderThreshold">(Triggers Dynamic Pricing above 75%)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="dynamic-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0066CC] border border-blue-200">
+                    Standard Tariff Active
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <input id="occupancy-slider" type="range" min="0" max="100" value="68" class="parktap-slider w-full" aria-label="Occupancy Percentage Slider" />
+                <span id="slider-value-pill" class="shrink-0 w-16 text-center py-1.5 rounded-xl bg-[#0F172A] text-white text-sm font-extrabold">68%</span>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" class="preset-occ px-3 py-1 rounded-lg bg-[#F4F7FA] hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors" data-occ="40" data-i18n="presetOffPeak">Off-Peak (40%)</button>
+                <button type="button" class="preset-occ px-3 py-1 rounded-lg bg-[#F4F7FA] hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors" data-occ="68" data-i18n="presetMidday">Midday (68%)</button>
+                <button type="button" class="preset-occ px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-800 border border-amber-200 transition-colors" data-occ="86" data-i18n="presetRush">Baku Rush Hour (86%)</button>
+                <button type="button" class="preset-occ px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-900 border border-amber-300 transition-colors" data-occ="96" data-i18n="presetPeak">Peak Capacity (96%)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+            <div class="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="kpiRevenue">Daily Revenue (AZN)</span>
+                <span id="kpi-rev-delta" class="text-xs font-bold text-emerald-600">+0%</span>
+              </div>
+              <div id="kpi-daily-revenue" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">4,112 AZN</div>
+              <p class="text-xs text-slate-500 mt-1" id="kpi-rev-sub">Static baseline: 4,112 AZN</p>
+            </div>
+
+            <div class="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="kpiOccupancy">Live Occupancy (%)</span>
+                <span id="kpi-occupied-bays" class="text-xs font-bold text-[#0066CC]">286 / 420</span>
+              </div>
+              <div id="kpi-occupancy-val" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">68%</div>
+              <div class="w-full h-2 rounded-full bg-slate-200 mt-2.5 overflow-hidden">
+                <div id="kpi-occupancy-bar" class="h-full rounded-full bg-[#0066CC] transition-all duration-200" style="width: 68%"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="kpiLeakage">Cash Leakage</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700" data-i18n="kpiVerified">Verified</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0 AZN</div>
+              <p class="text-xs font-semibold text-slate-600 mt-1" data-i18n="kpiLeakageSub">0 AZN - 100% Digital</p>
+            </div>
+
+            <div class="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="kpiRate">Current Hourly Rate</span>
+                <span id="kpi-surge-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0066CC]">Base Rate</span>
+              </div>
+              <div id="kpi-hourly-rate" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">2.00 AZN/hr</div>
+              <p id="kpi-rate-sub" class="text-xs text-slate-500 mt-1">Base tariff: 2.00 AZN/hr</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200 p-5 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-[#0F172A]" data-i18n="chartTitle">Hourly Revenue Curve: Static vs. ParkTap Dynamic</h3>
+                  <p class="text-xs text-slate-500" data-i18n="chartSub">Live projection across Baku business hours (08:00 – 20:00)</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-semibold">
+                  <span class="inline-flex items-center gap-1.5 text-slate-500">
+                    <span class="w-3 h-3 rounded bg-slate-300 inline-block"></span>
+                    <span data-i18n="chartStatic">Static Tariff</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-[#0066CC]">
+                    <span id="chart-dynamic-dot" class="w-3 h-3 rounded bg-[#0066CC] inline-block"></span>
+                    <span data-i18n="chartDynamic">ParkTap Active</span>
+                  </span>
+                </div>
+              </div>
+              <div id="revenue-chart-container" class="w-full h-56"></div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl border border-slate-200 p-5 bg-white flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-base font-bold text-[#0F172A]" data-i18n="feedTitle">Live Cashless Gate Ledger</h3>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700" data-i18n="feedBadge">Real-Time Sync</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-100 text-slate-400 uppercase">
+                        <th class="py-2 font-bold" data-i18n="colPlate">Plate</th>
+                        <th class="py-2 font-bold" data-i18n="colGate">Gate</th>
+                        <th class="py-2 font-bold" data-i18n="colMethod">Method</th>
+                        <th class="py-2 font-bold text-right" data-i18n="colAmount">AZN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="gate-ledger-body" class="divide-y divide-slate-100 font-semibold text-slate-700"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500" data-i18n="feedFooterNote">Automated daily bank payout · Pasha / Kapital Bank</span>
+                <span class="font-bold text-[#0066CC]" data-i18n="feedZeroCash">0% Cash Handling</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vrio" class="py-16 lg:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#0066CC]"></span>
+            <span data-i18n="vrioEyebrow">Strategic Moats &amp; VRIO Framework</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]" data-i18n="vrioTitle">
+            ParkTap’s Competitive Advantage in Baku
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1.5" data-i18n="vrioSubtitle">
+            Evaluated across Value, Rarity, Inimitability, and Organization to build durable leadership in Azerbaijan’s commercial parking sector.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="rounded-2xl bg-[#F4F7FA] border-2 border-[#0066CC] p-6 flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FACC15] text-[#0F172A]" data-i18n="vrio1Badge">Sustainable Advantage</span>
+                <span class="text-xs font-extrabold text-[#0066CC]">+30% Yield</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-[#0F172A] mb-2" data-i18n="vrio1Title">Dynamic Pricing Engine</h3>
+              <p class="text-sm text-slate-600 leading-relaxed" data-i18n="vrio1Desc">
+                Calibrated on Baku rush-hour traffic patterns and Class-A business center occupancy curves to drive up to +30% partner revenue boost.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-[#0F172A]">
+              <span>V ✓ · R ✓ · I ✓ · O ✓</span>
+              <span class="text-[#0066CC]" data-i18n="vrioCore">Core Moat</span>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-[#0066CC]" data-i18n="vrio2Badge">Near-Sustainable Advantage</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-[#0F172A] mb-2" data-i18n="vrio2Title">B2B Management Dashboard</h3>
+              <p class="text-sm text-slate-600 leading-relaxed" data-i18n="vrio2Desc">
+                Real-time occupancy monitoring, live gate transparency, and 100% digital AZN reconciliation built specifically for commercial tower operators.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>V ✓ · R ✓ · I ~ · O ✓</span>
+              <span class="text-[#0066CC]" data-i18n="vrioRetention">B2B Stickiness</span>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-amber-800" data-i18n="vrio3Badge">Temporary Advantage</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-[#0F172A] mb-2" data-i18n="vrio3Title">$0 Upfront Investment (SaaS)</h3>
+              <p class="text-sm text-slate-600 leading-relaxed" data-i18n="vrio3Desc">
+                Removes hardware capital barriers for Baku business centers, accelerating pilot adoption in days instead of months of procurement.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>V ✓ · R ✓ · I — · O ✓</span>
+              <span class="text-[#F59E0B]" data-i18n="vrioSpeed">Fast Entry</span>
+            </div>
+          </article>
+
+          <article class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700" data-i18n="vrio4Badge">Competitive Parity</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-[#0F172A] mb-2" data-i18n="vrio4Title">B2C Mobile App &amp; Functional Logo</h3>
+              <p class="text-sm text-slate-600 leading-relaxed" data-i18n="vrio4Desc">
+                High-recognition amber [P] wayfinding identity and frictionless driver booking establish immediate street-level trust and parity.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>V ✓ · R — · I — · O ✓</span>
+              <span class="text-slate-500" data-i18n="vrioParity">Brand Parity</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="py-16 lg:py-20 bg-[#F4F7FA] border-y border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
+          <div class="lg:col-span-6">
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-2">
+              <span class="w-2 h-2 rounded-full bg-[#0066CC]"></span>
+              <span data-i18n="aboutEyebrow">About ParkTap &amp; Market Validation</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mb-4" data-i18n="aboutTitle">
+              Digitizing Baku’s Commercial Parking Infrastructure With Zero CapEx
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4" data-i18n="aboutDesc1">
+              ParkTap partners directly with Class-A business centers across Baku to replace manual paper tickets and cash-heavy barrier operations with cloud-native reservations, live telemetry, and automated dynamic pricing—requiring $0 upfront hardware cost.
+            </p>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6" data-i18n="aboutDesc2">
+              Our platform architecture and commercial model are grounded in primary Baku commuter driver surveys, comprehensive SWOT/TOWS strategic modeling, and direct discovery interviews with B2B facility managers across Khatai, Nasimi, and Sabail business districts.
+            </p>
+
+            <div class="flex flex-wrap gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0F172A]" data-i18n="valTag1">Baku Driver Surveys</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0F172A]" data-i18n="valTag2">SWOT / TOWS Strategic Validation</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0F172A]" data-i18n="valTag3">B2B Facility Interviews</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="text-3xl font-extrabold text-[#0066CC] mb-2">0 AZN</div>
+              <div class="text-sm font-bold text-[#0F172A] mb-1" data-i18n="metric1Title">0 AZN Upfront Cost</div>
+              <p class="text-xs text-slate-500 leading-relaxed" data-i18n="metric1Desc">Software-first onboarding over existing tower barriers.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-amber-300 shadow-sm">
+              <div class="text-3xl font-extrabold text-[#F59E0B] mb-2">+30%</div>
+              <div class="text-sm font-bold text-[#0F172A] mb-1" data-i18n="metric2Title">+30% Partner Revenue Boost</div>
+              <p class="text-xs text-slate-500 leading-relaxed" data-i18n="metric2Desc">Captured through peak-hour dynamic tariff optimization.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <div class="text-3xl font-extrabold text-emerald-600 mb-2">100%</div>
+              <div class="text-sm font-bold text-[#0F172A] mb-1" data-i18n="metric3Title">100% Cashless Transparency</div>
+              <p class="text-xs text-slate-500 leading-relaxed" data-i18n="metric3Desc">Every entry, duration, and AZN payment logged in real time.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#0F172A]" data-i18n="teamTitle">Founding Team</h3>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="teamLocation">Baku, Azerbaijan</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0066CC] to-[#1D4ED8] text-white font-extrabold text-xl flex items-center justify-center shrink-0 shadow-sm">
+                TA
+              </div>
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <h4 class="text-lg font-extrabold text-[#0F172A]">Tahmina Aliyeva</h4>
+                  <a href="https://www.linkedin.com/in/tahmina-aliyeva/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-[#0066CC] text-[#0066CC] hover:text-white text-xs font-bold transition-colors">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-3" data-i18n="team1Role">Technical Lead</div>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="team1Bio">
+                  Leads ParkTap's platform architecture, real-time B2B analytics dashboard, barrier integration, and localized Baku Dynamic Pricing algorithms.
+                </p>
+              </div>
+            </article>
+
+            <article class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#FACC15] text-[#0F172A] font-extrabold text-xl flex items-center justify-center shrink-0 shadow-sm">
+                LJ
+              </div>
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <h4 class="text-lg font-extrabold text-[#0F172A]">Lala Jafarova</h4>
+                  <a href="https://www.linkedin.com/in/lala-jafarova07/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-[#0066CC] text-[#0066CC] hover:text-white text-xs font-bold transition-colors">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#F59E0B] mb-3" data-i18n="team2Role">Business Lead</div>
+                <p class="text-sm text-slate-600 leading-relaxed" data-i18n="team2Bio">
+                  Leads B2B business center partnerships, market validation, commercial strategy, and investor relations in Baku.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans" class="py-16 lg:py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0066CC] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+            <span data-i18n="plansEyebrow">B2B Partnership Tiers</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A]" data-i18n="plansTitle">
+            Start Risk-Free With Zero Hardware Capital
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-2" data-i18n="plansSubtitle">
+            Choose a deployment model tailored to your tower's parking capacity and commercial goals.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+          <article class="relative bg-white rounded-2xl border-2 border-[#F59E0B] p-7 shadow-lg shadow-amber-500/10 flex flex-col justify-between">
+            <div>
+              <span class="absolute -top-3.5 left-6 px-3.5 py-1 rounded-full bg-[#FACC15] text-[#0F172A] text-xs font-extrabold uppercase tracking-wider shadow-sm" data-i18n="planRecommended">
+                Recommended
+              </span>
+              <h3 class="text-xl font-extrabold text-[#0F172A] mt-2" data-i18n="plan1Title">2-Month Free Pilot</h3>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-4xl font-extrabold text-[#0066CC]">0 AZN</span>
+                <span class="text-xs font-semibold text-slate-500" data-i18n="plan1Cycle">/ 60 days full access</span>
+              </div>
+              <p class="text-sm text-slate-600 mt-3 mb-5" data-i18n="plan1Desc">
+                Validate digital gate throughput and dynamic revenue uplift in your Baku tower with zero commitment.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 font-medium">
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan1F1">Full B2B Real-Time Dashboard</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan1F2">Dynamic Surge Engine (&gt;75% Occ.)</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan1F3">1-Tap QR Barrier Access Live</span></li>
+                <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> <span data-i18n="plan1F4">0 AZN Hardware Installation</span></li>
+              </ul>
+            </div>
+            <button type="button" data-plan="2-Month Free Pilot (0 AZN)" class="select-plan-btn mt-7 w-full py-3 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] font-extrabold text-sm transition-colors cursor-pointer" data-i18n="plan1Btn">
+              Request Free Pilot
+            </button>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-slate-200 p-7 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#0F172A] mt-2" data-i18n="plan2Title">Standard SaaS Partnership</h3>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-[#0F172A]" data-i18n="plan2Price">0 AZN Upfront / Revenue Share</span>
+              </div>
+              <p class="text-sm text-slate-600 mt-3 mb-5" data-i18n="plan2Desc">
+                Aligned commercial model where ParkTap grows strictly alongside your incremental digital parking revenue.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 font-medium">
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan2F1">All Pilot Capabilities Included</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan2F2">Automated Daily Bank Settlement</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan2F3">Priority Baku Map Placement</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan2F4">Tenant &amp; Visitor Pass Controls</span></li>
+              </ul>
+            </div>
+            <button type="button" data-plan="Standard SaaS Partnership (0 AZN Upfront / Revenue Share)" class="select-plan-btn mt-7 w-full py-3 rounded-xl bg-[#0066CC] hover:bg-[#1D4ED8] text-white font-bold text-sm transition-colors cursor-pointer" data-i18n="plan2Btn">
+              Choose Standard Plan
+            </button>
+          </article>
+
+          <article class="bg-white rounded-2xl border border-slate-200 p-7 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#0F172A] mt-2" data-i18n="plan3Title">Enterprise Multi-Tower</h3>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-[#0F172A]" data-i18n="plan3Price">Custom</span>
+                <span class="text-xs font-semibold text-slate-500" data-i18n="plan3Cycle">/ Portfolio Licensing</span>
+              </div>
+              <p class="text-sm text-slate-600 mt-3 mb-5" data-i18n="plan3Desc">
+                Unified command console for property groups managing multiple business centers and mixed-use garages in Azerbaijan.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 font-medium">
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan3F1">Cross-Tower Portfolio Analytics</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan3F2">ERP &amp; ANPR Camera API Webhooks</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan3F3">Custom Surge &amp; Corporate Rules</span></li>
+                <li class="flex items-center gap-2"><span class="text-[#0066CC] font-bold">✓</span> <span data-i18n="plan3F4">Dedicated 24/7 Baku Account SLA</span></li>
+              </ul>
+            </div>
+            <button type="button" data-plan="Enterprise Multi-Tower (Custom)" class="select-plan-btn mt-7 w-full py-3 rounded-xl bg-[#F4F7FA] hover:bg-slate-200 text-[#0F172A] border border-slate-200 font-bold text-sm transition-colors cursor-pointer" data-i18n="plan3Btn">
+              Contact Enterprise Sales
+            </button>
+          </article>
+        </div>
+
+        <div id="contact-onboarding" class="bg-[#F4F7FA] rounded-3xl border border-slate-200 p-6 sm:p-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0066CC]" data-i18n="onboardEyebrow">Partner Onboarding</span>
+              <h3 class="text-2xl font-extrabold text-[#0F172A] mt-1 mb-3" data-i18n="onboardTitle">Request a 2-Month Free Pilot</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6" data-i18n="onboardDesc">
+                Share your business center details and our Baku engineering and commercial team will schedule an on-site barrier audit within 24 hours.
+              </p>
+
+              <div class="space-y-3 text-sm font-semibold text-slate-700">
+                <div class="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0066CC] flex items-center justify-center font-bold">1</span>
+                  <span data-i18n="onboardStep1">15-minute remote or on-site gate assessment</span>
+                </div>
+                <div class="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#0066CC] flex items-center justify-center font-bold">2</span>
+                  <span data-i18n="onboardStep2">48-hour software setup with 0 AZN hardware spend</span>
+                </div>
+                <div class="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-amber-50 text-[#F59E0B] flex items-center justify-center font-bold">3</span>
+                  <span data-i18n="onboardStep3">Go live on ParkTap Baku Map &amp; B2B Dashboard</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+              <form id="pilot-onboarding-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="onboard-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formName">Full Name</label>
+                  <input id="onboard-name" type="text" required placeholder="Elvin Mammadov" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+                </div>
+                <div>
+                  <label for="onboard-company" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formCenter">Business Center Name</label>
+                  <input id="onboard-company" type="text" required placeholder="Baku White City Office" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+                </div>
+                <div>
+                  <label for="onboard-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formEmail">Work Email</label>
+                  <input id="onboard-email" type="email" required placeholder="manager@tower.az" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+                </div>
+                <div>
+                  <label for="onboard-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formPhone">Phone Number</label>
+                  <input id="onboard-phone" type="tel" required placeholder="+994 50 555 01 99" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+                </div>
+                <div>
+                  <label for="onboard-plan" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formPlan">Partnership Tier</label>
+                  <select id="onboard-plan" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white">
+                    <option value="2-Month Free Pilot (0 AZN)">2-Month Free Pilot (0 AZN)</option>
+                    <option value="Standard SaaS Partnership (0 AZN Upfront / Revenue Share)">Standard SaaS Partnership</option>
+                    <option value="Enterprise Multi-Tower (Custom)">Enterprise Multi-Tower</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="onboard-bays" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formBays">Approx. Parking Bays</label>
+                  <input id="onboard-bays" type="number" min="20" value="250" class="w-full h-11 px-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="onboard-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="formNotes">Barrier Hardware / Operational Notes</label>
+                  <textarea id="onboard-notes" rows="2" placeholder="Current barrier gates, peak hours, or multi-tower requirements..." class="w-full p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:bg-white"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="w-full h-12 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] font-extrabold text-sm shadow-sm transition-all cursor-pointer" data-i18n="formSubmit">
+                    Request 2-Month Free Pilot
+                  </button>
+                </div>
+              </form>
+
+              <div id="pilot-confirmation" class="hidden text-center py-6">
+                <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h4 class="text-xl font-extrabold text-[#0F172A] mb-2" data-i18n="confirmTitle">Pilot Request Confirmed</h4>
+                <p id="confirm-summary" class="text-sm text-slate-600 max-w-md mx-auto mb-5"></p>
+                <button id="reset-pilot-btn" type="button" class="px-5 py-2.5 rounded-xl bg-[#0066CC] text-white text-xs font-bold hover:bg-[#1D4ED8] transition-colors cursor-pointer" data-i18n="confirmAnother">
+                  Submit Another Request
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#F4F7FA] border-t border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <svg class="w-9 h-9" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="44" height="44" rx="11" fill="#FACC15" />
+              <path d="M14 32V12H23.2C27.4 12 30 14.4 30 18.2C30 22 27.4 24.4 23.2 24.4H18.4V32H14ZM18.4 20.8H22.8C24.7 20.8 25.8 19.8 25.8 18.2C25.8 16.6 24.7 15.6 22.8 15.6H18.4V20.8Z" fill="#0F172A" />
+              <circle cx="32.5" cy="29.5" r="3" fill="#0066CC" />
+            </svg>
+            <span class="text-lg font-extrabold text-[#0F172A]">PARKTAP</span>
+          </div>
+          <p class="text-sm text-slate-600 max-w-md leading-relaxed mb-3" data-i18n="footerTagline">
+            Smart B2B SaaS parking operations, cashless barrier access, and dynamic revenue optimization for Class-A business centers in Baku.
+          </p>
+          <div class="text-sm font-semibold text-slate-700 space-y-1">
+            <div>Baku, Azerbaijan · Khatai &amp; Nasimi Business Districts</div>
+            <div>
+              <a href="mailto:hello@parktap.az" class="text-[#0066CC] hover:underline">hello@parktap.az</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3" data-i18n="footerNavTitle">Platform</h4>
+          <ul class="space-y-2 text-sm font-semibold text-slate-700">
+            <li><a href="#live-map" class="hover:text-[#0066CC]" data-i18n="navMap">Live Map &amp; Book</a></li>
+            <li><a href="#b2b-dashboard" class="hover:text-[#0066CC]" data-i18n="navDashboard">B2B Dashboard</a></li>
+            <li><a href="#vrio" class="hover:text-[#0066CC]" data-i18n="navVrio">VRIO Advantage</a></li>
+            <li><a href="#about" class="hover:text-[#0066CC]" data-i18n="navAbout">About Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3" data-i18n="footerLegalTitle">Partners &amp; Rules</h4>
+          <ul class="space-y-2 text-sm font-semibold text-slate-700">
+            <li><a href="#plans" class="hover:text-[#0066CC]" data-i18n="navPlans">Partner Plans</a></li>
+            <li><a href="#contact-onboarding" class="hover:text-[#0066CC]" data-i18n="footerPilot">2-Month Free Pilot</a></li>
+            <li>
+              <button id="open-tariff-modal-btn" type="button" class="text-[#0066CC] hover:underline cursor-pointer" data-i18n="footerTariffRules">
+                Tariff Rules &amp; SLA
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-slate-500">
+        <span>© 2026 ParkTap Azerbaijan. All rights reserved.</span>
+        <span data-i18n="footerBottomNote">100% Cashless B2B Smart Parking · Baku</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="booking-modal" class="hidden fixed inset-0 z-[1000] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F4F7FA]">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-[#FACC15] text-[#0F172A] font-extrabold text-sm flex items-center justify-center">P</span>
+          <div>
+            <h3 class="text-base font-extrabold text-[#0F172A]" data-i18n="modalBookingTitle">ParkTap Digital Reservation</h3>
+            <p id="modal-tower-subtitle" class="text-xs font-semibold text-[#0066CC]">Port Baku Tower</p>
+          </div>
+        </div>
+        <button id="close-booking-modal" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-[#0F172A] flex items-center justify-center cursor-pointer" aria-label="Close Modal">
+          ✕
+        </button>
+      </div>
+
+      <div id="booking-step-checkout" class="p-6 space-y-4">
+        <div class="rounded-2xl bg-[#F4F7FA] p-4 border border-slate-200/80 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-slate-500 font-semibold block" data-i18n="modalWindow">Parking Window</span>
+            <span id="modal-time-window" class="text-sm font-extrabold text-[#0F172A]">09:00 – 12:00 (3.0 hrs)</span>
+          </div>
+          <div>
+            <span class="text-slate-500 font-semibold block" data-i18n="modalRateType">Active Hourly Rate</span>
+            <span id="modal-hourly-rate" class="text-sm font-extrabold text-[#0066CC]">2.00 AZN/hr</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="modal-plate-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="modalPlateLabel">Vehicle License Plate</label>
+          <input id="modal-plate-input" type="text" value="99-PT-707" class="w-full h-11 px-3.5 rounded-xl bg-white border border-slate-300 text-sm font-bold uppercase tracking-wider text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0066CC]" />
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block" data-i18n="modalTotalDue">Total Cashless Due</span>
+            <span id="modal-surge-note" class="text-xs font-semibold text-slate-500">Standard tariff applied</span>
+          </div>
+          <span id="modal-total-azn" class="text-2xl font-extrabold text-[#0F172A]">6.00 AZN</span>
+        </div>
+
+        <button id="confirm-cashless-pay-btn" type="button" class="w-full h-12 rounded-xl bg-[#FACC15] hover:bg-[#F59E0B] text-[#0F172A] font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <span data-i18n="btnOneTapPay">1-Tap Cashless Payment</span>
+        </button>
+      </div>
+
+      <div id="booking-step-pass" class="hidden p-6 space-y-4">
+        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="flex items-center gap-3">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 barrier-pulse inline-block"></span>
+            <div>
+              <div id="barrier-status-text" class="text-sm font-extrabold text-emerald-800" data-i18n="barrierOpen">Barrier Status: OPEN</div>
+              <div class="text-xs font-semibold text-emerald-700" data-i18n="barrierSub">1-Tap Cashless Payment Verified · Gate Ready</div>
+            </div>
+          </div>
+          <button id="toggle-barrier-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer" data-i18n="btnTestGate">
+            Cycle Gate
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-[#F4F7FA] border border-slate-200 p-4 flex items-center gap-4">
+          <div id="qr-svg-container" class="w-24 h-24 rounded-xl bg-white p-2 border border-slate-200 shrink-0 flex items-center justify-center"></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" data-i18n="passIdLabel">Active Digital Pass ID</div>
+            <div id="pass-id-value" class="text-base font-extrabold text-[#0F172A] tracking-wide">PT-BKU-8421</div>
+            <div class="text-xs font-semibold text-slate-600 mt-0.5">
+              <span id="pass-plate-value">99-PT-707</span> · <span id="pass-paid-value">6.00 AZN</span>
+            </div>
+            <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-[#0066CC] text-xs font-extrabold">
+              <span data-i18n="countdownLabel">Expires in:</span>
+              <span id="pass-countdown">03:00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <a id="pass-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="h-11 rounded-xl bg-[#0066CC] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <span data-i18n="btnGoogleMaps">Google Maps</span>
+          </a>
+          <a id="pass-waze-link" href="#" target="_blank" rel="noopener noreferrer" class="h-11 rounded-xl bg-white border border-slate-300 hover:bg-[#F4F7FA] text-[#0F172A] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <span data-i18n="btnWaze">Waze</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tariff-modal" class="hidden fixed inset-0 z-[1000] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F4F7FA]">
+        <h3 class="text-base font-extrabold text-[#0F172A]" data-i18n="tariffModalTitle">ParkTap Tariff &amp; Settlement Rules</h3>
+        <button id="close-tariff-modal" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-[#0F172A] flex items-center justify-center cursor-pointer" aria-label="Close Tariff Modal">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-600 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200">
+          <div class="font-bold text-[#0F172A] mb-1" data-i18n="rule1Title">1. Base &amp; Dynamic Rush-Hour Tariffs</div>
+          <p data-i18n="rule1Body">Standard base tariffs range from 1.50 to 2.50 AZN/hr across Baku Class-A towers. When occupancy exceeds 75%, dynamic pricing automatically applies a +20% to +30% yield adjustment.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200">
+          <div class="font-bold text-[#0F172A] mb-1" data-i18n="rule2Title">2. 10-Minute Grace Window</div>
+          <p data-i18n="rule2Body">Drivers receive a 10-minute grace window prior to check-in and after checkout to clear the partner barrier without extra charges.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#F4F7FA] border border-slate-200">
+          <div class="font-bold text-[#0F172A] mb-1" data-i18n="rule3Title">3. 100% Digital B2B Reconciliation</div>
+          <p data-i18n="rule3Body">All transactions settle electronically in AZN with zero physical cash handling and automated daily payouts to the partner tower.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
