@@ -59,9 +59,7 @@ Then visit `http://localhost:8080`.
   Leads ParkTap's platform architecture, real-time B2B analytics dashboard, barrier integration, and localized Baku Dynamic Pricing algorithms.  
   LinkedIn: [tahmina-aliyeva](https://www.linkedin.com/in/tahmina-aliyeva/)
 
-- **Lala Jafarova** — *Business Lead*  
-  Leads B2B business center partnerships, market validation, commercial strategy, and investor relations in Baku.  
-  LinkedIn: [lala-jafarova07](https://www.linkedin.com/in/lala-jafarova07/)
+
 
 ## Contact
 
